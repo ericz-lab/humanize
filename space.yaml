@@ -2,22 +2,51 @@
 # (docs/app-packages.md, spec 2). Change it here, then `space app build humanize`.
 spec: 2
 name: humanize
-version: 0.1.0
+version: 0.1.6
 title: Humanize
-description: Paste a piece of writing and get an edit that removes machine-written patterns, with every change shown for you to accept or reject.
+description: Paste a piece of writing and get an edit that removes machine-written patterns, with every change shown for you to accept or reject. Built on the open-source skills humanizer by blader (github.com/blader/humanizer, MIT) and Humanizer-zh by op7418 (github.com/op7418/Humanizer-zh, MIT).
 icon: icon.svg
+repo: https://github.com/ericz-lab/humanize.git
 requires:
   spaceApi: 1
   bun: 1.3.0
+i18n:
+  zh:
+    title: 去 AI 味
+    description: 粘贴一段文字，得到一份去掉机器写作痕迹的修改稿，每处改动都标出来，由你逐条接受或拒绝。基于开源 skill humanizer（作者 blader，github.com/blader/humanizer，MIT）和 Humanizer-zh（作者 op7418，github.com/op7418/Humanizer-zh，MIT）。
+    agents:
+      editor: { title: 改稿编辑, description: 用 humanizer（英文）或 humanizer-zh（中文）技能修改文字中的模板化表达，不加事实，不改原意。 }
+# Edits are made by the agent, so a new edit and a follow-up need the Space's agent runtime.
 offline:
-  features: [Everything]
-  online: []
-# The app's own process: ai-space gives it PORT and starts it when someone opens it.
+  features:
+    - "Read past edits, accept or reject changes, copy and download the final text"
+  online:
+    - "Making an edit and follow-ups (the Space's agent runtime and its model)"
+# The app's own process: ai-space gives it PORT and starts it when someone opens it. A 30-minute
+# idle stop, so a long edit finishes while the app runs; a run that outlives it is attached again at
+# the next start (src/runner.ts resume).
 launch:
   kind: process
   runtime: bun
   entry: server.ts
   mode: on-demand
-  idleTimeoutMs: 300000
+  idleTimeoutMs: 1800000
   health: /healthz
-# Add sections from docs/app-spec.md as the app needs them: agents, widgets, tasks, storage, ...
+# One agent. Its cwd is the package (the skills are there); it reads and writes by absolute path in
+# the item directory the server names in every message, under SPACE_APP_DATA_DIR/items/<id>/.
+# The server sends permissionMode bypassPermissions so Codex can write outside cwd; on Claude Code
+# the tool list below applies.
+agents:
+  - name: editor
+    title: Editor
+    description: Edits writing with the humanizer (English) or humanizer-zh (Chinese) skill to remove machine-written patterns, without adding facts or changing what it says.
+    avatar: agents/editor.svg
+    prompt: agents/editor.md
+    cwd: .
+    tools: [Read, Write, Edit, Glob, Grep, Bash(ls *), Bash(mkdir *)]
+    skills:
+      - ./skills/humanizer
+      - ./skills/humanizer-zh
+skills:
+  - path: skills/humanizer
+  - path: skills/humanizer-zh

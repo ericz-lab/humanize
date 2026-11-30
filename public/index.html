@@ -26,7 +26,7 @@
     <script>(function(){var s=document.createElement("script");s.src="/_space/feedback.js";s.defer=true;document.head.appendChild(s)})()</script>
   </head>
   <body>
-    <!-- Full-bleed: the bar and main fill the window; nothing frames the app. -->
+    <!-- Full-bleed: the bar and the three regions fill the window; nothing frames the app. -->
     <header class="bar">
       <img class="logo" src="../icon.svg" alt="" />
       <h1 data-i18n="title"></h1>
@@ -38,8 +38,128 @@
         <button type="button" class="theme" id="theme"></button>
       </div>
     </header>
-    <main>
-      <p id="message" data-i18n="loading"></p>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button type="button" role="tab" data-pane="list" data-i18n="tab_list"></button>
+      <button type="button" role="tab" data-pane="result" data-i18n="tab_result"></button>
+      <button type="button" role="tab" data-pane="convo" data-i18n="tab_convo"></button>
+    </nav>
+    <main id="main" data-pane="result">
+      <aside class="list" id="list">
+        <div class="list-head"><button type="button" class="btn" id="new" data-i18n="new"></button></div>
+        <ul id="items"></ul>
+        <p class="muted line" id="list-empty" hidden data-i18n="list_empty"></p>
+      </aside>
+      <section class="result" id="result">
+        <div class="toolbar" id="toolbar" hidden>
+          <h2 id="item-title"></h2>
+          <div class="actions" id="actions">
+            <button type="button" class="btn" id="copy" data-i18n="copy"></button>
+            <details class="menu" id="download">
+              <summary class="btn" data-i18n="download"></summary>
+              <div class="menu-list">
+                <a id="dl-md" data-i18n="download_md"></a>
+                <a id="dl-txt" data-i18n="download_txt"></a>
+              </div>
+            </details>
+            <button type="button" class="btn text" id="delete" data-i18n="delete"></button>
+          </div>
+          <div class="actions" id="confirm" hidden>
+            <span class="muted ask" data-i18n="delete_ask"></span>
+            <button type="button" class="btn" id="delete-yes" data-i18n="delete_yes"></button>
+            <button type="button" class="btn text" id="delete-no" data-i18n="cancel"></button>
+          </div>
+        </div>
+        <div class="stage" id="stage" hidden>
+          <div class="strip" id="strip" role="status" hidden></div>
+          <div class="note" id="note" hidden></div>
+          <div class="doc" id="doc" hidden>
+            <details class="found" id="found">
+              <summary id="found-line"></summary>
+              <div class="found-body">
+                <ul id="patterns"></ul>
+                <p id="notes"></p>
+              </div>
+            </details>
+            <div class="view-tabs" role="tablist" id="view-tabs">
+              <button type="button" role="tab" data-view="changes" data-i18n="view_changes"></button>
+              <button type="button" role="tab" data-view="final" data-i18n="view_final"></button>
+            </div>
+            <div class="view" id="view-changes">
+              <div class="count-row">
+                <span class="muted small" id="count"></span>
+                <span class="bulk">
+                  <button type="button" class="btn text small" id="accept-all" data-i18n="accept_all"></button>
+                  <button type="button" class="btn text small" id="reject-all" data-i18n="reject_all"></button>
+                </span>
+              </div>
+              <div class="doc-text" id="changes-text"></div>
+            </div>
+            <div class="view" id="view-final" hidden>
+              <p class="muted small" id="final-note" data-i18n="final_note"></p>
+              <div class="doc-text" id="final-text"></div>
+            </div>
+          </div>
+        </div>
+        <form class="new-form" id="form" hidden novalidate>
+          <p class="form-notice muted" id="form-notice" role="status" hidden></p>
+          <h2 data-i18n="form_title"></h2>
+          <div class="field">
+            <div class="label-row">
+              <label class="field-label" for="f-text" data-i18n="f_text"></label>
+              <span class="muted small" id="f-count" aria-live="polite"></span>
+            </div>
+            <textarea name="text" id="f-text" rows="10" required aria-describedby="e-text"></textarea>
+            <p class="field-error" id="e-text" role="alert" hidden></p>
+          </div>
+          <fieldset class="field">
+            <legend data-i18n="f_kind"></legend>
+            <div class="pills">
+              <label><input type="radio" name="kind" value="article" checked /><span data-i18n="kind_article"></span></label>
+              <label><input type="radio" name="kind" value="email" /><span data-i18n="kind_email"></span></label>
+              <label><input type="radio" name="kind" value="social" /><span data-i18n="kind_social"></span></label>
+              <label><input type="radio" name="kind" value="document" /><span data-i18n="kind_document"></span></label>
+              <label><input type="radio" name="kind" value="other" /><span data-i18n="kind_other"></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend data-i18n="f_strength"></legend>
+            <div class="pills">
+              <label><input type="radio" name="strength" value="light" /><span data-i18n="strength_light"></span></label>
+              <label><input type="radio" name="strength" value="standard" checked /><span data-i18n="strength_standard"></span></label>
+              <label><input type="radio" name="strength" value="thorough" /><span data-i18n="strength_thorough"></span></label>
+            </div>
+            <small class="muted" id="strength-note"></small>
+          </fieldset>
+          <div class="field">
+            <label class="field-label" for="f-sample" data-i18n="f_sample"></label>
+            <textarea name="sample" id="f-sample" rows="4" aria-describedby="f-sample-note e-sample"></textarea>
+            <small class="muted" id="f-sample-note" data-i18n="f_sample_note"></small>
+            <p class="field-error" id="e-sample" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-model" data-i18n="model"></label>
+            <select class="pick" name="model" id="f-model" aria-describedby="e-model"></select>
+            <p class="field-error" id="e-model" role="alert" hidden></p>
+          </div>
+          <div class="form-actions">
+            <p class="field-error" id="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn primary" id="f-submit" data-i18n="f_submit"></button>
+          </div>
+        </form>
+      </section>
+      <section class="convo" id="convo">
+        <div class="messages" id="messages"></div>
+        <form class="composer" id="composer">
+          <textarea id="c-text" rows="3"></textarea>
+          <div class="composer-actions">
+            <p class="small c-error" id="c-error" role="alert" hidden></p>
+            <p class="muted small" id="c-hint" hidden></p>
+            <select class="pick small" id="c-model"></select>
+            <button type="button" class="btn" id="c-stop" hidden data-i18n="stop"></button>
+            <button type="submit" class="btn primary" id="c-send" data-i18n="send"></button>
+          </div>
+        </form>
+      </section>
     </main>
     <script type="module" src="./app.ts"></script>
   </body>
