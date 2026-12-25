@@ -138,4 +138,9 @@ space app build humanize      # then open the app and look at it at 1440 and 375
 - **Timeouts**: `idleTimeout: 255`; every fetch to the Space has `timeout: false`.
 - **Phone width**: below 800 px one column with a List / Edit / Conversation switch; nothing makes the page wider than 375 px.
 - **Full-bleed**, **Chinese and English** (every string in both dictionaries, `data-i18n` in the HTML, errors as codes), **theme** (system → light → dark, before first paint, tokens only), **icon** (`icon.svg` is the tile and the favicon).
+- **System bar.** Inside ai-space the page's header folds away and the panel's one bar stands over it.
+  Every control in the header the person needs carries `data-space-item` (`="main"` for the main
+  action, `="back"` for the way out of what is open), or it cannot be reached there; the logo, the name,
+  中 / EN and the theme button do not. Keep the `bar.js` line in `<head>` and the `space-bar` listener in
+  `app.ts` (docs/app-spec.md#the-system-bar in ai-space).
 - **No fixed hosts**: relative URLs in the page, `SPACE_API_URL` on the server; prompts and skills name no host, home directory or absolute path (the item directory is passed at run time).

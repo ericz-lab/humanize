@@ -934,6 +934,13 @@ $("#view-tabs").addEventListener("click", (e) => {
 });
 
 // ---- events ----
+// In the system bar the panel's language and theme hold, and change while the page is open.
+addEventListener("space-bar", (e) => {
+  const panel = (e as CustomEvent<{ lang: Lang; theme: Theme }>).detail;
+  lang = panel.lang;
+  theme = panel.theme;
+  paint();
+});
 $("#langs").addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>("[data-lang]");
   if (!b) return;
